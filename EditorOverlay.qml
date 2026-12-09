@@ -301,15 +301,29 @@ Item {
   Timer { id: previewTimer; interval: 1000; repeat: true; onTriggered: { if (root.previewSeconds > 0) root.previewSeconds--; if (!root.previewSeconds) previewTimer.stop() } }
   Process {
     id: imagePicker
-    command: ["zenity", "--file-selection", "--title=Choose wallpaper"]
+    command: ["sh", "-c", "command -v zenity >/dev/null 2>&1 || exit 127; exec zenity \"$@\"", "zenity", "--file-selection", "--title=Choose wallpaper"]
     stdout: StdioCollector { onStreamFinished: { var path = root.pickerResult(text); if (path) root.selectImage(path) } }
-    onExited: if (root.pickerHidden) { root.pickerHidden = false; root.opened = true }
+    onExited: function(exitCode) {
+      if (root.pickerHidden) {
+        root.pickerHidden = false
+        root.opened = true
+      }
+      if (exitCode === 127)
+        root.errorText = "Zenity is required to open the wallpaper picker. Install the zenity package and try again."
+    }
   }
   Process {
     id: folderPicker
-    command: ["zenity", "--file-selection", "--directory", "--title=Choose wallpaper folder"]
+    command: ["sh", "-c", "command -v zenity >/dev/null 2>&1 || exit 127; exec zenity \"$@\"", "zenity", "--file-selection", "--directory", "--title=Choose wallpaper folder"]
     stdout: StdioCollector { onStreamFinished: { var path = root.pickerResult(text); if (path) root.chooseFolder(path) } }
-    onExited: if (root.pickerHidden) { root.pickerHidden = false; root.opened = true }
+    onExited: function(exitCode) {
+      if (root.pickerHidden) {
+        root.pickerHidden = false
+        root.opened = true
+      }
+      if (exitCode === 127)
+        root.errorText = "Zenity is required to open the wallpaper picker. Install the zenity package and try again."
+    }
   }
 
   PanelWindow {
